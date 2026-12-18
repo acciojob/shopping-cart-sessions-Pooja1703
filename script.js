@@ -1,6 +1,4 @@
-// This is the boilerplate code given for you
-// You can modify this code
-// Product data
+
 const products = [
   { id: 1, name: "Product 1", price: 10 },
   { id: 2, name: "Product 2", price: 20 },
@@ -9,10 +7,12 @@ const products = [
   { id: 5, name: "Product 5", price: 50 },
 ];
 
-// DOM elements
 const productList = document.getElementById("product-list");
+const cartList = document.getElementById("cart-list");
+const clearBtn = document.getElementById("clear-cart-btn");
 
-// Render product list
+let cart = JSON.parse(sessionStorage.getItem("cart")) || [];
+
 function renderProducts() {
   products.forEach((product) => {
     const li = document.createElement("li");
@@ -21,18 +21,47 @@ function renderProducts() {
   });
 }
 
-// Render cart list
-function renderCart() {}
+function renderCart() {
+  cartList.innerHTML = "";
 
-// Add item to cart
-function addToCart(productId) {}
+  cart.forEach((product) => {
+    const li = document.createElement("li");
+    li.innerHTML = `${product.name} - $${product.price}`;
+    cartList.appendChild(li);
+  });
+}
 
-// Remove item from cart
-function removeFromCart(productId) {}
+function addToCart(productId) {
+  const product = products.find((item) => item.id === productId);
 
-// Clear cart
-function clearCart() {}
+  if (product) {
+    cart.push(product);
+    sessionStorage.setItem("cart", JSON.stringify(cart));
+    renderCart();
+  }
+}
 
-// Initial render
+function removeFromCart(productId) {
+  cart = cart.filter((item) => item.id !== productId);
+  sessionStorage.setItem("cart", JSON.stringify(cart));
+  renderCart();
+}
+
+function clearCart() {
+  cart = [];
+  sessionStorage.setItem("cart", JSON.stringify(cart));
+  renderCart();
+}
+
+productList.addEventListener("click", function(event) {
+  if (event.target.classList.contains("add-to-cart-btn")) {
+    let id = Number(event.target.dataset.id);
+    addToCart(id);
+  }
+});
+
+clearBtn.addEventListener("click", clearCart);
+
 renderProducts();
 renderCart();
+
